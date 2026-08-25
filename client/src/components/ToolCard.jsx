@@ -1,36 +1,19 @@
 import React, { useState } from 'react';
 
 const ToolCard = ({ tool, onUpdate }) => {
-  const [borrowError, setBorrowError] = useState(false);
+  const [actionError, setActionError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  // MAJOR FRONTEND BUG 3: Stale Closures / Race Conditions
-  // The handleBorrow function doesn't use the 'id' correctly from the prop, 
-  // and it ignores the returned data from the server, instead assuming the local state is always right.
-  const handleBorrow = async () => {
-    setBorrowError(false);
+  const handleBorrowReturn = async () => {
+    setActionError('');
     setIsLoading(true);
-    
     try {
-      // BUG 2 (Existing): Wrong endpoint
-      const response = await fetch(`/api/tool/${tool.id}`, { method: 'PATCH' });
-      
-      if (response.ok) {
-        const updatedFromDB = await response.json();
-        
-        // MAJOR FRONTEND BUG 4: Logic Error - Incorrect Toggle
-        // Instead of passing the updated tool from the DB, we create a broken object locally.
-        const brokenUpdate = {
-          ...tool,
-          isAvailable: tool.isAvailable // This doesn't actually toggle!
-        };
-        
-        onUpdate(brokenUpdate);
-      } else {
-        setBorrowError(true);
-      }
+      const response = await fetch(`/api/tools/${tool.id}`, { method: 'PATCH' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Action failed');
+      onUpdate(data);
     } catch (error) {
-      setBorrowError(true);
+      setActionError(error.message || 'Action failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -47,26 +30,14 @@ const ToolCard = ({ tool, onUpdate }) => {
           </span>
         </div>
       </div>
-
       <p>{tool.description}</p>
-
       <div className="tool-actions">
-        <button
-          onClick={handleBorrow}
-          disabled={isLoading}
-          className={tool.isAvailable ? 'borrow-btn' : 'return-btn'}
-        >
-          {isLoading ? '...' : tool.isAvailable ? 'Borrow' : 'Return'}
+        <button onClick={handleBorrowReturn} disabled={isLoading} className={tool.isAvailable ? 'borrow-btn' : 'return-btn'}>
+          {isLoading ? 'Updating...' : tool.isAvailable ? 'Borrow' : 'Return'}
         </button>
       </div>
-
-      {borrowError && (
-        <div className="borrow-error">
-          ⚠️ Action failed. Server returned an error.
-        </div>
-      )}
+      {actionError && <div className="borrow-error">⚠️ {actionError}</div>}
     </div>
   );
 };
-
 export default ToolCard;

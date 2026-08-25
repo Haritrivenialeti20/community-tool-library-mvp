@@ -22,5 +22,5 @@ From `client/`, run `npm install` followed by `npm run build`. From `server/`, r
 
 ## Submission links
 
-- Public Pull Request: To be added after publishing.
-- Video Explanation: To be added after uploading.
+- Public Pull Request: https://github.com/Haritrivenialeti20/community-tool-library-mvp/pull/1
+- Video Explanation: https://drive.google.com/file/d/1ZqboVQWa6oqncxcRaQeT-AKdKVgW5GVo/view?usp=sharing
